@@ -1,0 +1,26 @@
+# Credenciales
+.env
+.env.*
+!.env.example
+
+# Dependencias (si usas Composer más adelante)
+/vendor/
+
+# Logs y temporales
+*.log
+/logs/
+/tmp/
+/cache/
+
+# Archivos subidos o generados
+/uploads/
+/storage/
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
