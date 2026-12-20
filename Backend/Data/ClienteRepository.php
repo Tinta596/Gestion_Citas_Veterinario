@@ -2,9 +2,9 @@
 
 namespace Backend\Data;
 
+use Backend\Interfaces\ICliente;
 use Backend\Models\Rol;
 use Backend\Models\Usuario;
-use Backend\Interfaces\ICliente;
 use PDO;
 
 class ClienteRepository implements ICliente{

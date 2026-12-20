@@ -11,6 +11,8 @@ interface IAuth{
     public function register(Usuario $usuario, string $password): Usuario;
     public function usuarioActual(): Usuario;
     public function tieneRol(Rol $rol): bool;
+    public function existePorEmail(string $email): bool;
+    public function obtenerPorId(int $id): ?Usuario;
 }
 
 ?>

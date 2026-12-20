@@ -1,0 +1,15 @@
+info:
+  name: Get
+  type: http
+
+http:
+  method: GET
+  url: https://tcpdf.org/docs/srcdoc/tc-lib-pdf
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

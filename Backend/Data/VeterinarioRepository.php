@@ -2,7 +2,6 @@
 
 namespace Backend\Data;
 
-use Backend\Interfaces\IVeterinario;
 use DateTime;
 use Backend\Models\Veterinario;
 use Backend\Models\HorarioVeterinario;
@@ -12,7 +11,7 @@ use Backend\Models\EstadoCita;
 use Backend\Models\Rol;
 use PDO;
 
-class VeterinarioRepository implements IVeterinario {
+class VeterinarioRepository{
     public function __construct(
         private PDO $pdo
     ){}

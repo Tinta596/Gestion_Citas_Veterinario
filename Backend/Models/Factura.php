@@ -5,17 +5,20 @@ namespace Backend\Models;
 use DateTime;
 
 class Factura{
+
     public function __construct(
-        public ?int $id,
-        public ?int $numero,
-        public ?int $id_cliente,
-        public ?int $id_cita,
-        public ?DateTime $fecha,
-        public ?float $subtotal = 0.0,
-        public ?float $impuesto = 0.0,
-        public ?float $total = 0.0,
-        public ?MetodoPago $metodo_pago = null,
-        public ?Estado $estado = Estado::PENDIENTE
+        public ?int $Id,
+        public ?string $Numero,
+        public ?int $IdCliente,
+        public ?int $IdCita,
+        public ?DateTime $Fecha,
+        public ?float $Subtotal = 0.0,
+        public ?float $Impuesto = 0.0,
+        public ?float $Total = 0.0,
+        public ?MetodoPago $MetodoPago = null,
+        public ?Estado $Estado = Estado::PENDIENTE,
+        /** @var DetalleFactura[] */
+        public array $Detalles = []
     )
     {}
 }

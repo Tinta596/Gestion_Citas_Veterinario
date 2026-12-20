@@ -18,4 +18,5 @@ interface IFactura
 
     public function registrarPago(int $idFactura, MetodoPago $metodoPago): Factura;
     public function anularFactura(int $idFactura): Factura;
+    public function existeActivaPorCita(int $idCita): bool;
 }
