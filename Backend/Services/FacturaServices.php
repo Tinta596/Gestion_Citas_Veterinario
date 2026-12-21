@@ -9,6 +9,7 @@ use Backend\Interfaces\IFactura;
 use Backend\Interfaces\IMascota;
 use Backend\Interfaces\IServicio;
 use Backend\Models\AccesoDenegadoException;
+use Backend\Models\ArchivoPdf;
 use Backend\Models\DetalleFactura;
 use Backend\Models\Estado;
 use Backend\Models\EstadoCita;
@@ -17,12 +18,16 @@ use Backend\Models\MetodoPago;
 use Backend\Models\Rol;
 use Backend\Models\Usuario;
 use DateTime;
+use GeneradorPdf as GlobalGeneradorPdf;
 use InvalidArgumentException;
 use PDOException;
 use RuntimeException;
 
+
+
 class FacturaService
 {
+    private const PLANTILLA = __DIR__ . '/../Templates/factura.php';
     private const TASA_IMPUESTO = 0.19; // confírmala con tu contador
     private const MAX_ITEMS     = 50;
     private const MAX_CANTIDAD  = 1000;
@@ -33,7 +38,8 @@ class FacturaService
         private IServicio $servicios,
         private ICita $citas,
         private IMascota $mascotas,
-        private ICliente $clientes
+        private ICliente $clientes,
+        private GlobalGeneradorPdf $generador
     ) {}
 
     /** @param DetalleFactura[] $detalles */
@@ -177,6 +183,70 @@ class FacturaService
         if ($this->facturas->existeActivaPorCita($idCita)) {
             throw new RuntimeException('Esa cita ya tiene una factura');
         }
+    }
+    
+    public function generarParaCliente(int $idFactura, int $idCliente): ArchivoPdf
+    {
+        $datos = $this->cargarDatos($idFactura, $idCliente);
+        $html = $this->generador->renderizar(self::PLANTILLA, $datos);
+
+        return new ArchivoPdf(
+            $this->generador->convertir($html),
+            'Factura ' . $datos['factura']['Numero'] . ' - ' . $datos['cliente']['Nombre'] . '.pdf'
+        );
+    }
+
+    public function generarHtml(int $idFactura, int $idCliente): string
+    {
+        return $this->generador->renderizar(
+            self::PLANTILLA,
+            $this->cargarDatos($idFactura, $idCliente)
+        );
+    }
+
+    private function cargarDatos(int $idFactura, int $idCliente): array
+    {
+        $factura = $this->facturas->obtenerPorId($idFactura);
+
+        if ($factura === null || $factura->IdCliente !== $idCliente) {
+            throw new RuntimeException('Factura no encontrada');
+        }
+
+        $cliente = $this->clientes->obtenerPorId($idCliente);
+        if ($cliente === null) {
+            throw new RuntimeException('Cliente no encontrado');
+        }
+
+        $lineas = array_map(fn($d) => [
+            'Descripcion' => $d->Descripcion,
+            'Cantidad'    => $d->Cantidad,
+            'Precio'      => $d->PrecioUnitario,
+            'Subtotal'    => $d->subtotal(),
+        ], $this->detalles->obtenerPorFactura($idFactura));
+
+        return [
+            'clinica' => [
+                'Nombre'    => 'Clínica Veterinaria',
+                'Nit'       => '000.000.000-0',
+                'Direccion' => 'Dirección de la clínica',
+                'Telefono'  => '000 000 0000',
+            ],
+            'factura' => [
+                'Numero'     => $factura->Numero,
+                'Fecha'      => $factura->Fecha?->format('d/m/Y H:i'),
+                'Estado'     => $factura->Estado->value,
+                'MetodoPago' => $factura->MetodoPago?->value,
+                'Subtotal'   => $factura->Subtotal,
+                'Impuesto'   => $factura->Impuesto,
+                'Total'      => $factura->Total,
+            ],
+            'cliente' => [
+                'Nombre'   => $cliente->nombre_Completo,
+                'Email'    => $cliente->email,
+                'Telefono' => $cliente->telefono,
+            ],
+            'lineas' => $lineas,
+        ];
     }
 
     private function prepararDetalle(DetalleFactura $d, int $numero): void
