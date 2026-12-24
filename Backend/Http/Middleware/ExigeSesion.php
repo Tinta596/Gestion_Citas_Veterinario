@@ -22,3 +22,5 @@ class ExigeSesion implements IMiddleware
         $siguiente($p);
     }
 }
+
+?>

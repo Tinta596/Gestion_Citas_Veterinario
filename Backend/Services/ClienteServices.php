@@ -9,6 +9,7 @@ use InvalidArgumentException;
 class ClienteService
 {
     private const PASSWORD_MIN = 8;
+    private const PASSWORD_MAX = 72;
 
     public function __construct(private ICliente $repositorio) {}
 
@@ -16,7 +17,13 @@ class ClienteService
     {
         $this->validarDatos($cliente);
 
-        if (strlen($password) < self::PASSWORD_MIN) {
+        if (
+            strlen($password) < self::PASSWORD_MIN ||
+            strlen($password) > self::PASSWORD_MAX ||
+            preg_match('/[A-Z]/', $password) !== 1 ||
+            preg_match('/[a-z]/', $password) !== 1 ||
+            preg_match('/[0-9]/', $password) !== 1
+        ) {
             throw new InvalidArgumentException(
                 'La contraseña debe tener al menos ' . self::PASSWORD_MIN . ' caracteres'
             );

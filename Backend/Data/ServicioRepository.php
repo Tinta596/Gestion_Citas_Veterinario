@@ -3,6 +3,7 @@
 namespace Backend\Data;
 
 use Backend\Models\Servicio;
+use RuntimeException;
 use PDO;
 
 class ServicioRepository{
@@ -15,7 +16,7 @@ class ServicioRepository{
     {
         $stmt = $this->pdo->prepare(
             "INSERT INTO Servicio (Nombre, Descripcion, DuracionServicio, Precio, IsActivo)
-            VALUES (:nombre, :descripcion, :duracionServicio, :precio, : isActivo)"
+            VALUES (:nombre, :descripcion, :duracionServicio, :precio, :isActivo)"
         );
 
         $stmt->execute([
@@ -39,10 +40,19 @@ class ServicioRepository{
             WHERE Id = :id"
         );
 
+        $stmt->execute([
+        ':nombre' => $servicio->Nombre,
+        ':descripcion' => $servicio->Descripcion,
+        ':duracionServicio' => $servicio->DuracionServicio,
+        ':precio' => $servicio->Precio,
+        ':isActivo' => $servicio->IsActivo,
+        ':id' => $servicio->Id
+    ]);
+        
         $actualiza = $this->obtenerPorId($servicio->Id);
 
         if ($actualiza === null) {
-            throw new \RuntimeException('Servicio no encontrado');
+            throw new RuntimeException('Servicio no encontrado');
         }
 
         return $actualiza;
@@ -62,7 +72,7 @@ class ServicioRepository{
             Id: (int) $row['Id'],
             Nombre: $row['Nombre'],
             Descripcion: $row['Descripcion'],
-            DuracionServicio: $row['DuracionServicio'],
+            DuracionServicio: $row['DuracionServicio'] === null ? null : (string) $row['DuracionServicio'],
             Precio: $row['Precio'],
             IsActivo: $row['IsActivo']
         );
@@ -77,14 +87,14 @@ class ServicioRepository{
         );
 
         $stmt->execute([
-            ':activo' => (int) $activo,
+            ':activo' => $activo,
             ':id'     => $idServicio,
         ]);
 
         $servicio = $this->obtenerPorId($idServicio);
 
         if ($servicio === null) {
-            throw new \RuntimeException('Servicio no encontrado');
+            throw new RuntimeException('Servicio no encontrado');
         }
 
         return $servicio;
@@ -106,7 +116,7 @@ class ServicioRepository{
         $actualizado = $this->obtenerPorId($idServicio);
 
         if($actualizado === null){
-            throw new \RuntimeException('Servicio no encontrado');
+            throw new RuntimeException('Servicio no encontrado');
         }
 
         return $actualizado;
@@ -132,7 +142,7 @@ class ServicioRepository{
                 Id: (int) $fila['Id'],
                 Nombre: $fila['Nombre'],
                 Descripcion: $fila['Descripcion'],
-                DuracionServicio: (int) $fila['DuracionServicio'],
+                DuracionServicio: $fila['DuracionServicio'] === null ? null : (string) $fila['DuracionServicio'],
                 Precio: (float) $fila['Precio'],
                 IsActivo: (bool) $fila['IsActivo']
             );

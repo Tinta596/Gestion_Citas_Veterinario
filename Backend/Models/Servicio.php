@@ -1,16 +1,15 @@
-<?php 
+<?php
 
 namespace Backend\Models;
 
-class Servicio{
+class Servicio
+{
     public function __construct(
         public ?int $Id = null,
         public ?string $Nombre = '',
         public ?string $Descripcion = '',
-        public ?string $DuracionServicio = '',
+        public ?string $DuracionServicio = null,
         public ?float $Precio = null,
         public ?bool $IsActivo = false
-    ){}
+    ) {}
 }
-
-?>

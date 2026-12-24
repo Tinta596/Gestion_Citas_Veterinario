@@ -18,3 +18,5 @@ class ExigeJson implements IMiddleware
         $siguiente($p);
     }
 }
+
+?>

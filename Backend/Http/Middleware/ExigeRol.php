@@ -26,3 +26,4 @@ class ExigeRol implements IMiddleware
         $siguiente($p);
     }
 }
+?>
