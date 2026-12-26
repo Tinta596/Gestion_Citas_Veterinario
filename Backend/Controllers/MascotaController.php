@@ -4,6 +4,7 @@ namespace Backend\Controllers;
 
 use Backend\Http\Peticion;
 use Backend\Http\Respuesta;
+use Backend\Models\AccesoDenegadoException;
 use Backend\Models\Mascota;
 use Backend\Models\Sexo;
 use Backend\Services\MascotaService;
@@ -51,6 +52,27 @@ class MascotaController
             $creada = $this->service->crearMascota($mascota, $p->usuario->id);
 
             Respuesta::json($this->aArreglo($creada), 201);
+        } catch (Throwable $e) {
+            Respuesta::error($e);
+        }
+    }
+
+    public function actualizar(Peticion $p): void
+    {
+        try {
+            if ($p->usuario === null || $p->usuario->id === null) {
+                throw new AccesoDenegadoException('Debes iniciar sesión');
+            }
+
+            $id = $p->parametros['id'] ?? $p->parametros['Id'] ?? null;
+            if (!is_scalar($id) || filter_var($id, FILTER_VALIDATE_INT) === false || (int) $id <= 0) {
+                throw new InvalidArgumentException('El id de la mascota no es válido');
+            }
+
+            $mascota = $this->desdeCuerpo($p->cuerpo(), (int) $id, $p->usuario->id);
+            $actualizada = $this->service->actualizar($mascota, $p->usuario->id);
+
+            Respuesta::json($this->aArreglo($actualizada));
         } catch (Throwable $e) {
             Respuesta::error($e);
         }

@@ -23,7 +23,7 @@ class AuthRepository implements IAuth
         $stmt->execute([':email' => $email]);
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$fila || !$fila['IsActive'] || !password_verify($password, $fila['Password_Hash'])) {
+        if (!$fila || !$fila['IsActivo'] || !password_verify($password, $fila['Password_Hash'])) {
             return false; 
         }
 
@@ -67,7 +67,7 @@ class AuthRepository implements IAuth
         $hash = password_hash($password, PASSWORD_DEFAULT);
 
         $stmt = $this->pdo->prepare(
-            "INSERT INTO Usuario (Nombre_Completo, Email, Password_Hash, Telefono, Rol, IsActive)
+            "INSERT INTO Usuario (Nombre_Completo, Email, Password_Hash, Telefono, Rol, IsActivo)
              VALUES (:nombre, :email, :password, :telefono, 'CLIENTE', 1)"
         );
         $stmt->execute([
@@ -97,7 +97,7 @@ class AuthRepository implements IAuth
             throw new \RuntimeException('No hay una sesión iniciada');
         }
 
-        $stmt = $this->pdo->prepare("SELECT * FROM Usuario WHERE Id = :id AND IsActive = 1");
+        $stmt = $this->pdo->prepare("SELECT * FROM Usuario WHERE Id = :id AND IsActivo = 1");
         $stmt->execute([':id' => $id]);
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -113,7 +113,7 @@ class AuthRepository implements IAuth
             password_Hash: null,
             telefono: $fila['Telefono'],
             rol: Rol::from($fila['Rol']),
-            isActivo: (bool) $fila['IsActive']
+            isActivo: (bool) $fila['IsActivo']
         );
     }
 

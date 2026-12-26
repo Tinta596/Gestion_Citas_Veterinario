@@ -3,6 +3,7 @@
 namespace Backend\Data;
 
 use Backend\Interfaces\IHistoriaClinicaRepository;
+use Backend\Interfaces\IHistoriaClinica;
 use Backend\Models\ConsultaHistorial;
 use DateTime;
 use InvalidArgumentException;
@@ -10,7 +11,7 @@ use PDO;
 use RuntimeException;
 use Throwable;
 
-class HistoriaClinicaRepository implements IHistoriaClinicaRepository
+class HistoriaClinicaRepository implements IHistoriaClinicaRepository, IHistoriaClinica
 {
     public function __construct(private PDO $pdo) {}
 
