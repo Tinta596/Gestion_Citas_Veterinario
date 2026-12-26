@@ -2,11 +2,12 @@
 
 namespace Backend\Data;
 
+use Backend\Interfaces\IServicio;
 use Backend\Models\Servicio;
 use RuntimeException;
 use PDO;
 
-class ServicioRepository{
+class ServicioRepository implements IServicio{
     public function __construct(
         private PDO $pdo
     )

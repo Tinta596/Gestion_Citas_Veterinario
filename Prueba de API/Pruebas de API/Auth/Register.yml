@@ -1,0 +1,25 @@
+info:
+  name: Register
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8000/api/registro
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Ana Pérez",
+        "email" : "ana@example.com",
+        "telefono": "3001234567",
+        "password": "Prueba123"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

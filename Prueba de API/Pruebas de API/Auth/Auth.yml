@@ -1,0 +1,23 @@
+info:
+  name: Auth
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8000/api/login
+  body:
+    type: json
+    data: |-
+      {
+        "email": "ana@example.com",
+        "password": "Prueba123"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

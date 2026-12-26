@@ -30,8 +30,8 @@ class ClienteController
     public function agregar(Peticion $p): void
     {
         try{
-            [$usuario, $password] = $this->desdeCuerpo($p->cuerpo());
-            $creado = $this->services->agregar($usuario, $password);
+            $usuario = $this->desdeCuerpo($p->cuerpo());
+            $creado = $this->services->agregar($usuario, $usuario->password_Hash ?? '');
             Respuesta::json($this->aArreglo($creado),201);
         }
         catch(Throwable $e){
@@ -128,6 +128,7 @@ class ClienteController
         $usuario = new Usuario(
             nombre_Completo: trim($nombre),
             email: strtolower(trim($email)),
+            password_Hash: $password,
             telefono: trim($telefono)
         );
 

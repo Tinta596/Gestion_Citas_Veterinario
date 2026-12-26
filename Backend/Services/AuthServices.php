@@ -89,7 +89,7 @@ class AuthServices{
         $usuario->rol = Rol::CLIENTE;
         $usuario->isActivo = true;
 
-        return $this->registrar($usuario,$password);
+        return $this->auth->register($usuario, $password);
     }
 
     public function usuarioActual(): Usuario
@@ -104,8 +104,8 @@ class AuthServices{
             throw new SesionNoValidaException('No hay una sesión iniciada');
         }
 
-        $usuario = $this->obtenerPorId((int) $id);
-        if ($usuario === null || $usuario->isActivo){
+        $usuario = $this->auth->obtenerPorId((int) $id);
+        if ($usuario === null || !$usuario->isActivo){
             $this->logout();
             throw new SesionNoValidaException('Sesion no valida');
         }
@@ -142,12 +142,12 @@ class AuthServices{
 
     public function existePorEmail(string $email): bool
     {
-        return $this->existePorEmail($email);
+        return $this->auth->existePorEmail($email);
     }
 
     public function obtenerPorId(int $id): ?Usuario
     {
-        return $this->obtenerPorId($id);
+        return $this->auth->obtenerPorId($id);
     }
 }
 

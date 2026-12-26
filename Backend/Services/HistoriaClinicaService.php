@@ -24,7 +24,7 @@ class HistoriaClinicaService
         string $motivo
     ): void
     {
-        if ($usuario->id === null || $usuario->isActivo || $usuario->rol !== Rol::VETERINARIO){
+        if ($usuario->id === null || !$usuario->isActivo || $usuario->rol !== Rol::VETERINARIO){
             throw new AccesoDenegadoException('Solo un veterinario puede corregir una consulta');
         }
 
