@@ -63,9 +63,11 @@ class CitaRepository implements ICita
     public function obtenerPorId(int $idCita): ?Cita
     {
         $stmt = $this->pdo->prepare(
-            "SELECT Id, IdMascota, IdVeterinario, IdServicio, FechaHora, Motivo, EstadoCita
-             FROM Cita
-             WHERE Id = :id"
+            "SELECT C.Id, M.Id_Cliente AS idCliente, C.IdMascota, C.IdVeterinario,
+                    C.IdServicio, C.FechaHora, C.Motivo, C.EstadoCita
+             FROM Cita AS C
+             INNER JOIN Mascota AS M ON M.Id = C.IdMascota
+             WHERE C.Id = :id"
         );
         $stmt->execute([':id' => $idCita]);
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -78,9 +80,11 @@ class CitaRepository implements ICita
         ?DateTimeInterface $desde = null,
         ?DateTimeInterface $hasta = null
     ): array {
-        $sql = "SELECT Id, IdMascota, IdVeterinario, IdServicio, FechaHora, Motivo, EstadoCita
-                FROM Cita
-                WHERE IdVeterinario = :idVeterinario";
+        $sql = "SELECT C.Id, M.Id_Cliente AS idCliente, C.IdMascota, C.IdVeterinario,
+                       C.IdServicio, C.FechaHora, C.Motivo, C.EstadoCita
+                FROM Cita AS C
+                INNER JOIN Mascota AS M ON M.Id = C.IdMascota
+                WHERE C.IdVeterinario = :idVeterinario";
         $params = [':idVeterinario' => $idVeterinario];
 
         if ($desde !== null) {
@@ -103,7 +107,8 @@ class CitaRepository implements ICita
     public function obtenerPorCliente(int $idCliente): array
     {
         $stmt = $this->pdo->prepare(
-            "SELECT C.Id, C.IdMascota, C.IdVeterinario, C.IdServicio, C.FechaHora, C.Motivo, C.EstadoCita
+            "SELECT C.Id, M.Id_Cliente AS idCliente, C.IdMascota, C.IdVeterinario,
+                    C.IdServicio, C.FechaHora, C.Motivo, C.EstadoCita
              FROM Cita AS C
              INNER JOIN Mascota AS M ON M.Id = C.IdMascota
              WHERE M.Id_Cliente = :idCliente
@@ -112,6 +117,19 @@ class CitaRepository implements ICita
         $stmt->execute([':idCliente' => $idCliente]);
 
         return array_map(fn(array $f) => $this->mapear($f), $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function obtenerTodas(): array
+    {
+        $stmt = $this->pdo->query(
+            "SELECT C.Id, M.Id_Cliente AS idCliente, C.IdMascota, C.IdVeterinario,
+                    C.IdServicio, C.FechaHora, C.Motivo, C.EstadoCita
+             FROM Cita AS C
+             INNER JOIN Mascota AS M ON M.Id = C.IdMascota
+             ORDER BY C.FechaHora DESC"
+        );
+
+        return array_map(fn(array $fila) => $this->mapear($fila), $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
     public function asignarVeterinario(int $idCita, int $idVeterinario, int $duracionMin): Cita
