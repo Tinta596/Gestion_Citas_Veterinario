@@ -26,3 +26,7 @@
 Thumbs.db
 Backend/.env
 Backend/Libs/dompdf-3.1.6.zip
+Frontend/veterinaria_frontend/.env
+Frontend/veterinaria_frontend/node_modules
+Frontend/package-lock.json
+.gitignore

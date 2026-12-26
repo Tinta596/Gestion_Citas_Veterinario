@@ -2,6 +2,7 @@
 
 namespace Backend\Data;
 
+use Backend\Interfaces\IVeterinario;
 use DateTime;
 use Backend\Models\Veterinario;
 use Backend\Models\HorarioVeterinario;
@@ -11,7 +12,7 @@ use Backend\Models\EstadoCita;
 use Backend\Models\Rol;
 use PDO;
 
-class VeterinarioRepository{
+class VeterinarioRepository implements IVeterinario {
     public function __construct(
         private PDO $pdo
     ){}
@@ -350,6 +351,7 @@ class VeterinarioRepository{
 
         $cita = new Cita(
             Id: (int) $fila['Id'],
+            idCliente:null,
             IdMascota: (int) $fila['IdMascota'],
             IdVeterinario: (int) $fila['IdVeterinario'],
             IdServicio: (int) $fila['IdServicio'],

@@ -22,6 +22,9 @@ interface ICita
     /** @return Cita[] */
     public function obtenerPorCliente(int $idCliente): array;
 
+    /** @return Cita[] */
+    public function obtenerTodas(): array;
+
     public function asignarVeterinario(int $idCita, int $idVeterinario, int $duracionMin): Cita;
 
     public function actualizarEstadoCita(int $idCita, EstadoCita $estado): void;

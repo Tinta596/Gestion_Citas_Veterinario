@@ -12,7 +12,7 @@ class Mascota{
         public ?string $especie,
         public ?string $raza,
         public ?Sexo $sexo = null,
-        public DateTimeImmutable $fechaNacimiento,
+        public ?DateTimeImmutable $fechaNacimiento,
         public ?float $peso,
     )
     {}

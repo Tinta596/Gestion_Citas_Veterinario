@@ -52,8 +52,10 @@ class MascotaRepository implements IMascota{
             especie: $row['Especie'],
             raza: $row['Raza'],
             sexo: Sexo::from($row['Sexo']),
-            fechaNacimiento: $row['FechaNacimiento'],
-            peso: $row['Peso']
+            fechaNacimiento: $row['FechaNacimiento'] !== null
+                ? new \DateTimeImmutable($row['FechaNacimiento'])
+                : null,
+            peso: $row['Peso'] !== null ? (float) $row['Peso'] : null
         );
     }
 
