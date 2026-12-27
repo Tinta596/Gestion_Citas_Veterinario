@@ -4,6 +4,7 @@ namespace Backend\Http;
 
 use Backend\Models\AccesoDenegadoException;
 use Backend\Models\SesionNoValidaException;
+use Backend\Models\LoginBloqueadoException;
 use InvalidArgumentException;
 use PDOException;
 use RuntimeException;
@@ -62,6 +63,13 @@ class Respuesta{
     public static function error(Throwable $e): never
     {
         // El orden importa: casi todas heredan de RuntimeException
+        if ($e instanceof LoginBloqueadoException) {
+            header('Retry-After: ' . $e->segundosRestantes);
+            self::json([
+                'error' => $e->getMessage(),
+                'retry_after' => $e->segundosRestantes,
+            ], 429);
+        }
         if ($e instanceof SesionNoValidaException) {
             self::json(['error' => $e->getMessage()], 401);
         }

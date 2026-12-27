@@ -8,8 +8,29 @@ const api = axios.create({
         "Content-Type": "application/json",
         "Accept": "application/json"
     },
-    withCredentials: true,
     timeout: 10000
 })
+
+const TOKEN_KEY = "clinica_access_token";
+
+api.interceptors.request.use((config) => {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401 && !error.config?.url?.endsWith("/login")) {
+            sessionStorage.removeItem(TOKEN_KEY);
+        }
+        return Promise.reject(error);
+    }
+);
+
+export { TOKEN_KEY };
 
 export default api;

@@ -1,12 +1,13 @@
-import api from "./api";
+import api, { TOKEN_KEY } from "./api";
 
-export const login = async(credenciales) => {
+export const login = async (credenciales) => {
     const response = await api.post("/login", credenciales);
+    sessionStorage.setItem(TOKEN_KEY, response.data.access_token);
     return response.data;
 }
 
-export const register = async(usuario) => {
-    const response = await api.post("/register",usuario);
+export const register = async (usuario) => {
+    const response = await api.post("/registro", usuario);
     return response.data;
 }
 
@@ -16,5 +17,9 @@ export const obtenerUsuarioActual = async () => {
 };
 
 export const cerrarSesion = async () => {
-    await api.post("/logout");
+    try {
+        await api.post("/logout");
+    } finally {
+        sessionStorage.removeItem(TOKEN_KEY);
+    }
 };

@@ -16,11 +16,19 @@ final class Conexion
         'DB_NAME',
         'DB_USER',
         'DB_PASS',
+        'JWT_SECRET',
     ];
 
     private static ?PDO $instancia = null;
 
     private function __construct() {}
+
+    public static function configuracion(): array
+    {
+        $configuracion = self::cargarEnv();
+        self::validarVariables($configuracion);
+        return $configuracion;
+    }
 
     public static function conectar(): PDO
     {

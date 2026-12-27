@@ -14,7 +14,7 @@ class ExigeSesion implements IMiddleware
     public function manejar(Peticion $p, callable $siguiente): void
     {
         try {
-            $p->usuario = $this->auth->usuarioActual();
+            $p->usuario = $this->auth->usuarioActual($p->authorization ?? '');
         } catch (SesionNoValidaException) {
             Respuesta::json(['error' => 'Debes iniciar sesión'], 401);
         }
