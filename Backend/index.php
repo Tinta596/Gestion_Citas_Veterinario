@@ -42,6 +42,8 @@ use Backend\Services\MascotaService;
 use Backend\Services\RecetaDetalleServices;
 use Backend\Services\RecetaServices;
 use Backend\Services\ServicioServices;
+use Backend\Security\JwtTokenService;
+use Backend\Security\LoginRateLimiter;
 
 $raizProyecto = dirname(__DIR__);
 
@@ -71,10 +73,16 @@ spl_autoload_register(static function (string $clase) use ($clasesConArchivoNoEs
 require_once $raizProyecto . '/Backend/Services/GeneradorPdf.php';
 
 try {
+    $configuracion = Conexion::configuracion();
     $pdo = Conexion::conectar();
 
     $authRepository = new AuthRepository($pdo);
-    $authServices = new AuthServices($authRepository);
+    $jwt = new JwtTokenService(
+        (string) $configuracion['JWT_SECRET'],
+        isset($configuracion['JWT_TTL_SECONDS']) ? (int) $configuracion['JWT_TTL_SECONDS'] : 3600
+    );
+    $limitadorLogin = new LoginRateLimiter($pdo, (string) $configuracion['JWT_SECRET']);
+    $authServices = new AuthServices($authRepository, $jwt, $limitadorLogin);
     $exigeSesion = new ExigeSesion($authServices);
 
     $clienteRepository = new ClienteRepository($pdo);

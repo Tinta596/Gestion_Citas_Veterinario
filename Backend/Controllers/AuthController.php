@@ -12,65 +12,55 @@ class AuthController
 {
     public function __construct(private AuthServices $auth) {}
 
-    // POST /api/login
     public function login(Peticion $p): void
     {
         try {
-            $d = $p->cuerpo();
+            $datos = $p->cuerpo();
+            $correo = $this->texto($datos, 'email') ?? '';
+            $clave = $this->texto($datos, 'password') ?? '';
+            $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'desconocida');
+            $acceso = $this->auth->acceso($correo, $clave, $ip);
 
-            // Si llega un arreglo u otro tipo en lugar de texto, se trata como vacío
-            $correo = $this->texto($d, 'email') ?? '';
-            $clave  = $this->texto($d, 'password') ?? '';
-
-            if (!$this->auth->acceso($correo, $clave)) {
-                Respuesta::json(['error' => 'Correo o contraseña incorrectos'], 401);
-            }
-
-            Respuesta::json($this->publico($this->auth->usuarioActual()));
+            Respuesta::json([
+                'token_type' => 'Bearer',
+                'access_token' => $acceso['token'],
+                'expires_in' => $acceso['expira_en'],
+                'expires_at' => $acceso['expira_en_unix'],
+                'usuario' => $this->publico($acceso['usuario']),
+            ]);
         } catch (Throwable $e) {
             Respuesta::error($e);
         }
     }
 
-    // POST /api/registro
     public function registrar(Peticion $p): void
     {
         try {
-            $d = $p->cuerpo();
-
+            $datos = $p->cuerpo();
             $usuario = new Usuario(
-                nombre_Completo: $this->texto($d, 'nombre'),
-                email: $this->texto($d, 'email'),
-                telefono: $this->texto($d, 'telefono')
+                nombre_Completo: $this->texto($datos, 'nombre'),
+                email: $this->texto($datos, 'email'),
+                telefono: $this->texto($datos, 'telefono')
             );
-
-            // El rol lo fija el servicio: quien se registra siempre es cliente
-            $creado = $this->auth->registrar($usuario, $this->texto($d, 'password') ?? '');
-
+            $creado = $this->auth->registrar($usuario, $this->texto($datos, 'password') ?? '');
             Respuesta::json($this->publico($creado), 201);
         } catch (Throwable $e) {
             Respuesta::error($e);
         }
     }
 
-    // GET /api/yo
     public function yo(Peticion $p): void
     {
-        try {
-            // ExigeSesion ya lo cargó; si la ruta no la usa, lo pide aquí
-            $usuario = $p->usuario ?? $this->auth->usuarioActual();
-
-            Respuesta::json($this->publico($usuario));
-        } catch (Throwable $e) {
-            Respuesta::error($e);
+        if ($p->usuario === null) {
+            Respuesta::json(['error' => 'Debes iniciar sesión'], 401);
         }
+
+        Respuesta::json($this->publico($p->usuario));
     }
 
-    // POST /api/logout
-    public function logout(): void
+    public function logout(Peticion $p): void
     {
-        $this->auth->cerrarSesion();
-
+        // El frontend elimina el JWT; no existe estado de sesión en el servidor.
         Respuesta::vacio();
     }
 
@@ -79,16 +69,14 @@ class AuthController
         return isset($datos[$clave]) && is_string($datos[$clave]) ? $datos[$clave] : null;
     }
 
-    /** Lo único del usuario que sale hacia el frontend */
-    private function publico(Usuario $u): array
+    private function publico(Usuario $usuario): array
     {
         return [
-            'id'       => $u->id,
-            'nombre'   => $u->nombre_Completo,
-            'email'    => $u->email,
-            'telefono' => $u->telefono,
-            'rol'      => $u->rol->value,
+            'id' => $usuario->id,
+            'nombre' => $usuario->nombre_Completo,
+            'email' => $usuario->email,
+            'telefono' => $usuario->telefono,
+            'rol' => $usuario->rol->value,
         ];
     }
 }
-?>

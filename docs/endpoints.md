@@ -1,6 +1,8 @@
 # Endpoints de la API
 
-Las rutas están registradas en `Backend/index.php`. Los ejemplos usan JSON; envía `Content-Type: application/json` en las solicitudes con cuerpo. Las rutas protegidas usan la cookie de sesión que se establece al iniciar sesión.
+Las rutas protegidas usan `Authorization: Bearer <access_token>`. `POST /api/login` responde con `access_token`, `expires_in`, `expires_at` y `usuario`. El token dura 3600 segundos por defecto; configura `JWT_TTL_SECONDS` (60–86400) en `Backend/.env`. Cinco fallos de acceso para el mismo correo e IP bloquean el login por 15 minutos (`429`, encabezado `Retry-After`). Ejecuta una vez `Backend/Database/seguridad.sql` en MySQL.
+
+Las rutas están registradas en `Backend/index.php`. Los ejemplos usan JSON; envía `Content-Type: application/json` en las solicitudes con cuerpo.
 
 Reemplaza `{id}`, `{idConsulta}` y otros parámetros entre llaves por IDs reales.
 
@@ -8,10 +10,10 @@ Reemplaza `{id}`, `{idConsulta}` y otros parámetros entre llaves por IDs reales
 
 | Método y ruta | Acceso | Cuerpo |
 |---|---|---|
-| `POST /api/login` | Público | `{"email":"admin@clinica.com","password":"Prueba123"}` |
+| `POST /api/login` | Público | `{"email":"admin@clinica.com","password":"Prueba123"}`; devuelve JWT y datos del usuario |
 | `POST /api/registro` | Público | `{"nombre":"Ana Pérez","email":"ana@example.com","telefono":"3001234567","password":"Prueba123"}` |
-| `GET /api/yo` | Sesión iniciada | Sin cuerpo |
-| `POST /api/logout` | Sesión iniciada | Sin cuerpo |
+| `GET /api/yo` | JWT válido | Sin cuerpo |
+| `POST /api/logout` | JWT válido | Sin cuerpo; el frontend elimina el token |
 
 ## Clientes
 
